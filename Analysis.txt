@@ -1,0 +1,18 @@
+
+Instance A (us-central1, 35.184.102.1)
+- /register average latency: 104.26 ms
+- /list average latency: 102.26 ms
+Instance B (europe-west10, 34.32.120.202)
+-/register average latency: 724.84 ms
+- /list average latency: 427.41 ms
+
+
+Part IV-B: Observing Eventual Consistency (100 iterations)
+
+Experiment: POST /register to Instance A, immediately GET /list from Instance B.
+- Misses (new username not found immediately): 0 / 100
+
+
+Discussion
+The latency differs mainly because of network distance and routing. My client reaches the two regions with different  times, so requests to the farther region are slower on average. In addition, /register often takes longer than /list because it triggers a write and replication work inside the managed datastore service, while /list is a read query.
+In my run, the eventual consistency misses were 0/100, which suggests replication delay was very small during the experiment window.

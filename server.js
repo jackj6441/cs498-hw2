@@ -2,7 +2,7 @@ const express = require("express");
 const { Datastore } = require("@google-cloud/datastore");
 
 const app = express();
-const datastore = new Datastore();
+const ds = new Datastore();
 
 const HOST = "0.0.0.0";
 const PORT = 8080;
@@ -13,55 +13,59 @@ app.use(express.json());
 app.get("/greeting", (req, res) => {
   res.send("Hello World!");
 });
-
 app.post("/register", async (req, res) => {
   try {
-    const username = (req.body?.username || "").trim();
-    if (!username) {
-      return res.status(400).json({ error: "username is required" });
-    }
+    let rawName = req.body && req.body.username ? req.body.username : "";
+    rawName = String(rawName).trim();
 
-    const userKey = datastore.key([USER_KIND, username]);
-    await datastore.save({
+    if (!rawName) {
+      return res.status(400).json({ error: "username is required" });}
+    const username = rawName.toLowerCase();
+    const userKey = ds.key([USER_KIND, username]);
+
+    await ds.save({
       key: userKey,
-      data: {
-        username,
-        createdAt: new Date().toISOString(),
-      },
+      data: { username, createdAt: new Date().toISOString() },
     });
 
     return res.status(200).json({ message: "User registered" });
   } catch (err) {
-    console.error("register error:", err);
+    console.error(err);
     return res.status(500).json({ error: "internal error" });
   }
 });
 
 app.get("/list", async (req, res) => {
   try {
-    const query = datastore.createQuery(USER_KIND);
-    const [users] = await datastore.runQuery(query);
-    const usernames = users.map((user) => user.username).filter(Boolean);
+    const q = ds.createQuery(USER_KIND);
+    const [rows] = await ds.runQuery(q);
+
+    const usernames = rows
+      .map((row) => row && row.username)
+      .filter((name) => typeof name === "string" && name.length > 0);
     return res.status(200).json({ users: usernames });
   } catch (err) {
-    console.error("list error:", err);
+    console.error(err);
     return res.status(500).json({ error: "internal error" });
   }
 });
 
 app.post("/clear", async (req, res) => {
   try {
-    const query = datastore.createQuery(USER_KIND);
-    const [users] = await datastore.runQuery(query);
-    const keys = users.map((user) => user[datastore.KEY]).filter(Boolean);
+    const q = ds.createQuery(USER_KIND);
+    const [rows] = await ds.runQuery(q);
 
-    if (keys.length > 0) {
-      await datastore.delete(keys);
+    const keysToDelete = rows.map((row) => row && row[ds.KEY]).filter(Boolean);
+
+    if (!keysToDelete.length) {
+      return res.status(200).json({ message: "Nothing to clear" });
     }
-
-    return res.status(200).json({ message: "Cleared" });
+    await ds.delete(keysToDelete);
+    return res
+      .status(200)
+      .json({ message: `Cleared ${keysToDelete.length} users` });
   } catch (err) {
-    console.error("clear error:", err);
+    console.error(err);
     return res.status(500).json({ error: "internal error" });
   }
 });
