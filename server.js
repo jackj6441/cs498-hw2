@@ -9,7 +9,6 @@ const PORT = 8080;
 const USER_KIND = "User";
 
 app.use(express.json());
-
 app.get("/greeting", (req, res) => {
   res.send("Hello World!");
 });

@@ -1,4 +1,4 @@
-CS498 Homework 2 Implementation (Parts I-III)
+CS498 Homework 2
 
 - Service stack: Node.js + Express, listening on 0.0.0.0:8080.
 - Datastore: Google Firestore in Datastore mode, accessed via @google-cloud/datastore.
@@ -6,11 +6,4 @@ CS498 Homework 2 Implementation (Parts I-III)
 - Data model: Kind=User, Key=username, properties include username and optional createdAt.
 - Deployment: two VM instances in us-central1-a and europe-west10-c connected to the same Datastore.
 - Consistency check: cross-region writes are visible from the other instance (/list), confirming eventual consistency behavior.
-
-Repository files for this submission:
-- server.js
-- Team_HW2.txt
-- IPs.txt
-- Code_HW2.txt
-
 Runtime directory on VM also includes package.json and package-lock.json for dependency management.
