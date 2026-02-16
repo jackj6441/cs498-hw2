@@ -19,7 +19,6 @@ def get(url):
     r = requests.get(url, timeout=10)
     dt = (time.perf_counter() - t0) * 1000
     return r, dt
-
 def avg_ms(xs):
     return sum(xs) / len(xs)
 def latency_test(base, n=10):
@@ -39,13 +38,10 @@ def latency_test(base, n=10):
 
     return avg_ms(reg), avg_ms(lst)
 
-
 def clear_all():
     r, _ = post_json(f"{A}/clear", {})
     if r.status_code != 200:
         raise RuntimeError(f"clear failed: {r.status_code} {r.text}")
-
-
 def eventual_consistency_test(iters=100):
     misses = 0
     for _ in range(iters):
